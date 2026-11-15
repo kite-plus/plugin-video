@@ -47,7 +47,8 @@ make          # plugin.wasm, built with GOOS=wasip1 GOARCH=wasm
 make test     # the transform, on the host
 ```
 
-Needs Go 1.24 or newer, for `//go:wasmexport`.
+Needs Go 1.27.4 or newer, the same floor as Kite itself: the module is built
+with the patched toolchain, and `//go:wasmexport` needs 1.24 or newer.
 
 ## Use
 
