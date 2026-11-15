@@ -1,0 +1,18 @@
+/* A player the plugin drew: as wide as its column, never wider. */
+.video {
+  margin: 1.5rem 0;
+}
+
+.video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+}
+
+.video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}

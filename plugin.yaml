@@ -1,0 +1,14 @@
+id: video
+name: Video
+version: 0.1.0
+apiVersion: kite/plugin/v1
+requires: ">=0.1.0 <2.0.0"
+description: A video link pasted on its own line becomes a player.
+
+hooks: [transform_html]
+
+inject:
+  - at: head
+    html: <link rel="stylesheet" href="{{ asset "video.css" }}">
+
+settings: []
