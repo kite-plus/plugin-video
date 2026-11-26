@@ -50,8 +50,25 @@ func player(s string) string {
 // render is the markup a link stands for, or "" to leave the link as it is.
 func render(raw string) string {
 	text := stdhtml.UnescapeString(raw)
+	if text == "" || strings.HasPrefix(text, "#") {
+		return ""
+	}
 	u, err := url.Parse(text)
-	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+	if err != nil || (u.Scheme != "" && u.Scheme != "https" && u.Scheme != "http") {
+		return ""
+	}
+
+	// An address with no host is a file of the site's own: a bundle publishes
+	// its media beside its page, so "clip.mp4" reaches the file from there,
+	// and "/videos/clip.mp4" names it from the site's root. The address is
+	// left as written and the browser resolves it against the page.
+	if u.Host == "" {
+		if u.Scheme != "" {
+			return ""
+		}
+		if videoFile(u.Path) {
+			return video(text)
+		}
 		return ""
 	}
 
@@ -68,10 +85,15 @@ func render(raw string) string {
 	}
 
 	if videoFile(u.Path) {
-		return `<figure class="video"><video controls playsinline preload="metadata" src="` +
-			stdhtml.EscapeString(text) + `"></video></figure>`
+		return video(text)
 	}
 	return ""
+}
+
+// video is the player for a file the browser plays by itself.
+func video(src string) string {
+	return `<figure class="video"><video controls playsinline preload="metadata" src="` +
+		stdhtml.EscapeString(src) + `"></video></figure>`
 }
 
 // youtubeID is the identifier of the video a YouTube address names.

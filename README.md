@@ -13,17 +13,31 @@ https://www.bilibili.com/video/BV1xx411c7mD
 https://youtu.be/dQw4w9WgXcQ
 ```
 
-become the players those sites serve. Nothing else changes: a link inside a
-sentence stays a link, and a link inside a code block is left exactly as
-written.
+become the players those sites serve. A file of the site's own is the same
+idea, pasted the way the attachment panel copies it:
+
+```markdown
+[clip.mp4](clip.mp4)
+[clip.mp4](/videos/clip.mp4)
+```
+
+Nothing else changes: a link inside a sentence stays a link, and a link inside
+a code block is left exactly as written.
 
 ## What it recognises
 
 | Address | Becomes |
 |---|---|
 | `…/demo.mp4`, `…/demo.webm`, `…/demo.ogg` | a `<video>` element |
+| `clip.mp4`, `clips/demo.webm` | a `<video>`, at a file beside the page |
+| `/videos/demo.mp4` | a `<video>`, at a file named from the site's root |
 | `bilibili.com/video/BV…`, `b23.tv/…` | Bilibili's player, `loading="lazy"` |
 | `youtube.com/watch?v=…`, `youtu.be/…` | YouTube's player, on `youtube-nocookie.com`, `loading="lazy"` |
+
+An address of the site's own is written into the player exactly as it was
+pasted, so the browser resolves it against the page; the plugin never guesses
+where the file is. It is taken only when it ends like a video file, so the
+relative links of a page are not turned into players.
 
 The same addresses pasted as a picture, `![](https://…/demo.mp4)`, are taken
 too: a picture of a video is a broken image otherwise.
@@ -68,6 +82,13 @@ plugins:
 `kite plugin verify plugins/video` checks it the way a build does.
 
 ## Limits
+
+A bare filename reaches a file only when the file sits in the item's own
+folder, which is where the attachment panel puts it: a page bundle publishes
+its files beside its page. An item kept as a single `.md` file, and a file
+uploaded for the site as a whole, are kept in `static/uploads` and published
+at `/uploads/`, which a bare filename does not reach from `/posts/…/`; name
+those as `/uploads/<name>`.
 
 A plugin cannot upload a file or raise Kite's 32 MB upload limit. A video too
 large for the repository belongs on a CDN or an object storage bucket, with

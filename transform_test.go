@@ -17,6 +17,37 @@ func TestAPastedVideoLinkBecomesAPlayer(t *testing.T) {
 	}
 }
 
+// A file of the site's own is named the way the attachment panel names it: a
+// bare filename beside the page, or a path from the site's root. The address
+// is left exactly as written, because the browser resolves it against the page.
+func TestAVideoFileOfTheSiteBecomesAPlayer(t *testing.T) {
+	for _, href := range []string{
+		"clip.mp4",
+		"/videos/clip.mp4",
+		"CLIP.MP4",
+		"clip.mp4?t=10",
+		"clips/演示.webm",
+		"//cdn.example.com/demo.mp4",
+	} {
+		page := `<p><a href="` + href + `">` + href + `</a></p>`
+
+		got := Player(page)
+		want := `<figure class="video"><video controls playsinline preload="metadata" src="` + href + `"></video></figure>`
+		if got != want {
+			t.Errorf("%s became:\n%s\nwant:\n%s", href, got, want)
+		}
+	}
+}
+
+// The text of the link is a caption, not a filename: the address decides.
+func TestTheLinkTextDoesNotHaveToMatchTheFile(t *testing.T) {
+	page := `<p><a href="clip.mp4">看这里</a></p>`
+
+	if got := Player(page); !strings.Contains(got, `src="clip.mp4"`) {
+		t.Errorf("a captioned link stayed a link:\n%s", got)
+	}
+}
+
 // The same address pasted as a picture is a broken image otherwise, so it is
 // taken too.
 func TestAPastedVideoPictureBecomesAPlayer(t *testing.T) {
@@ -29,10 +60,13 @@ func TestAPastedVideoPictureBecomesAPlayer(t *testing.T) {
 
 // A link in a sentence is prose and is left alone.
 func TestALinkInASentenceIsProse(t *testing.T) {
-	page := `<p>See <a href="https://cdn.example.com/demo.mp4">the demo</a> first.</p>`
-
-	if got := Player(page); got != page {
-		t.Errorf("a sentence was rewritten:\n%s", got)
+	for _, page := range []string{
+		`<p>See <a href="https://cdn.example.com/demo.mp4">the demo</a> first.</p>`,
+		`<p>See <a href="clip.mp4">the clip</a> first.</p>`,
+	} {
+		if got := Player(page); got != page {
+			t.Errorf("a sentence was rewritten:\n%s", got)
+		}
 	}
 }
 
@@ -50,15 +84,24 @@ func TestALinkInACodeBlockIsLeftAsWritten(t *testing.T) {
 	}
 }
 
-// An address that is not a video, or names no site, is left as written.
+// An address that names no video, or no site, is left as written. A relative
+// address is only a file of the site when it ends like one, so the links of a
+// page are not turned into players by accident.
 func TestAnAddressThatIsNotAVideoIsLeftAlone(t *testing.T) {
-	for _, page := range []string{
-		`<p><a href="https://example.com/about">https://example.com/about</a></p>`,
-		`<p><a href="/relative/demo.mp4">/relative/demo.mp4</a></p>`,
-		`<p><a href="mailto:someone@example.com">someone@example.com</a></p>`,
+	for _, href := range []string{
+		"https://example.com/about",
+		"/about",
+		"clip.html",
+		"clip.pdf",
+		"#section",
+		"mailto:someone@example.com",
+		"javascript:alert(1)",
+		"ftp://example.com/clip.mp4",
 	} {
+		page := `<p><a href="` + href + `">` + href + `</a></p>`
+
 		if got := Player(page); got != page {
-			t.Errorf("%s became:\n%s", page, got)
+			t.Errorf("%s became:\n%s", href, got)
 		}
 	}
 }
