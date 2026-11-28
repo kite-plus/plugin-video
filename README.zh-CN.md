@@ -53,7 +53,10 @@ https://youtu.be/dQw4w9WgXcQ
 ```bash
 make          # plugin.wasm，用 GOOS=wasip1 GOARCH=wasm 构建
 make test     # 在本机跑转换逻辑的测试
+make tar      # 随包发布的那些文件，打成 dist/<id>-<版本>.tar.gz
 ```
+
+应用中心收录的 zip 由 `kite plugin pack` 生成；`make tar` 是同一批文件的 tarball，给更想要 tarball 的地方用。两者都可重现：同样的文件打出同样的字节，校验和才对得上。
 
 要求 Go 1.27.4 或更新，与 Kite 本身一致：模块用打过补丁的工具链构建，`//go:wasmexport` 需要 1.24 以上。
 

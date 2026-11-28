@@ -67,7 +67,13 @@ pasted address has nowhere to carry. The two can live side by side.
 ```bash
 make          # plugin.wasm, built with GOOS=wasip1 GOARCH=wasm
 make test     # the transform, on the host
+make tar      # the files a package carries, as dist/<id>-<version>.tar.gz
 ```
+
+The zip the app center collects is made by `kite plugin pack`; `make tar` is
+the same files as a tarball, for anything that would rather have one. Both
+are reproducible: the same files give the same bytes, so a checksum keeps
+meaning something.
 
 Needs Go 1.27.4 or newer, the same floor as Kite itself: the module is built
 with the patched toolchain, and `//go:wasmexport` needs 1.24 or newer.
