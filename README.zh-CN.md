@@ -74,8 +74,22 @@ plugins:
 
 `kite plugin verify plugins/video` 会按构建时的样子检查一遍。
 
+## 从应用中心安装
+
+被 [kite-plus/apps](https://github.com/kite-plus/apps) 收录之后，站点按名字装：
+
+```bash
+kite plugin add video
+```
+
+或者在后台的「系统 → 应用中心」里装，装之前会列出图标、许可和这个插件往页面里加什么。
+
+索引指向的是本仓库自己的 release：tag 写成 `v<版本>`，附上 `<id>-<版本>.zip`，也就是 `kite plugin pack` 的产物。包里只有 `plugin.yaml`、`plugin.wasm`、`assets/`、`i18n/`、`LICENSE` 和两份 README，没有别的。
+
 ## 限制
 
 裸文件名只够得着文章自己目录里的文件，附件面板正是把文件放在那儿：页面 bundle 会把文件发布在页面旁边。以单个 `.md` 保存的文章，以及为整站上传的文件，都放在 `static/uploads`、发布在 `/uploads/`，从 `/posts/…/` 出发的裸文件名够不到它们，这类要写成 `/uploads/<文件名>`。
 
 插件不能上传文件，也不能提高 Kite 32 MB 的上传上限。仓库放不下的大视频放 CDN 或对象存储，把地址粘进文章——这正是这个插件的用途。
+
+`kite plugin verify` 对这个插件报的是 `loads: []`，这个数字说的是它注入的代码：只有它自己的一张样式表。但它在页面里写出的播放器不算注入，也不是「什么都不连」——Bilibili 与 YouTube 的地址会变成 iframe，读者的浏览器会去这两家取内容。完全不允许连外网的站点，站内文件用 `video` 短代码放，这两个站点的地址就留成普通链接。

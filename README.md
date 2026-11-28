@@ -89,6 +89,23 @@ plugins:
 
 `kite plugin verify plugins/video` checks it the way a build does.
 
+## From the app center
+
+Once [kite-plus/apps](https://github.com/kite-plus/apps) lists it, a site
+installs it by name:
+
+```bash
+kite plugin add video
+```
+
+or from the studio's 系统 → 应用中心, which shows the icon, the license and
+what the plugin adds before it is installed.
+
+What the index points at is a release of this repository: a tag `v<version>`
+with `<id>-<version>.zip` attached, packed by `kite plugin pack`. That archive
+carries `plugin.yaml`, `plugin.wasm`, `assets/`, `i18n/`, `LICENSE` and the
+READMEs, and nothing else.
+
 ## Limits
 
 A bare filename reaches a file only when the file sits in the item's own
@@ -101,3 +118,10 @@ those as `/uploads/<name>`.
 A plugin cannot upload a file or raise Kite's 32 MB upload limit. A video too
 large for the repository belongs on a CDN or an object storage bucket, with
 the address pasted into the post; that is what this plugin is for.
+
+`kite plugin verify` reports `loads: []` for this plugin, and that number is
+about the code it injects: one stylesheet of its own. What it writes into a
+page is not injection, but it is not nothing either: a Bilibili or YouTube
+address becomes an iframe that the reader's browser loads from those two
+sites. A site that may not call out to either should keep its own files on the
+`video` shortcode and leave those addresses as links.
