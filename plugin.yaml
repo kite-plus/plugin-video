@@ -4,6 +4,11 @@ version: 0.1.0
 apiVersion: kite/plugin/v1
 requires: ">=0.1.0 <2.0.0"
 description: A video link pasted on its own line becomes a player.
+author:
+  name: Kite
+  url: https://github.com/kite-plus
+license: MIT
+homepage: https://github.com/kite-plus/plugin-video
 
 hooks: [transform_html]
 
