@@ -66,8 +66,8 @@ func render(raw string) string {
 		if u.Scheme != "" {
 			return ""
 		}
-		if videoFile(u.Path) {
-			return video(text)
+		if kind := videoType(u.Path); kind != "" {
+			return video(text, kind)
 		}
 		return ""
 	}
@@ -84,16 +84,19 @@ func render(raw string) string {
 		}
 	}
 
-	if videoFile(u.Path) {
-		return video(text)
+	if kind := videoType(u.Path); kind != "" {
+		return video(text, kind)
 	}
 	return ""
 }
 
-// video is the player for a file the browser plays by itself.
-func video(src string) string {
-	return `<figure class="video"><video controls playsinline preload="metadata" src="` +
-		stdhtml.EscapeString(src) + `"></video></figure>`
+// video is the player for a file the browser plays by itself. The type is
+// stated because the file is often served by something that names the kind
+// itself: behind a CDN that answers application/octet-stream for everything,
+// the source is the only thing that says what the file is.
+func video(src, kind string) string {
+	return `<figure class="video"><video controls playsinline preload="metadata"><source src="` +
+		stdhtml.EscapeString(src) + `" type="` + kind + `"></video></figure>`
 }
 
 // youtubeID is the identifier of the video a YouTube address names.
@@ -104,15 +107,20 @@ func youtubeID(u *url.URL, host string) string {
 	return u.Query().Get("v")
 }
 
-// videoFile says the address names a file a browser plays by itself.
-func videoFile(path string) bool {
+// videoType is the media type of a file a browser plays by itself, and "" for
+// any other kind of file.
+func videoType(path string) string {
 	lower := strings.ToLower(path)
-	for _, ext := range []string{".mp4", ".webm", ".ogg"} {
+	for ext, kind := range map[string]string{
+		".mp4":  "video/mp4",
+		".webm": "video/webm",
+		".ogg":  "video/ogg",
+	} {
 		if strings.HasSuffix(lower, ext) {
-			return true
+			return kind
 		}
 	}
-	return false
+	return ""
 }
 
 // iframe is a third-party player. It waits until it is scrolled to, so a page

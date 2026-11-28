@@ -39,6 +39,12 @@ pasted, so the browser resolves it against the page; the plugin never guesses
 where the file is. It is taken only when it ends like a video file, so the
 relative links of a page are not turned into players.
 
+The player states the kind of file it plays, `video/mp4`, `video/webm` or
+`video/ogg`, read from the end of the address. That is what carries a video
+behind a CDN or an object store that answers `application/octet-stream` for
+everything it is not sure about: with the kind stated, the file plays even when
+the `Content-Type` it arrives with says nothing.
+
 The same addresses pasted as a picture, `![](https://…/demo.mp4)`, are taken
 too: a picture of a video is a broken image otherwise.
 

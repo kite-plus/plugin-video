@@ -11,7 +11,7 @@ func TestAPastedVideoLinkBecomesAPlayer(t *testing.T) {
 	page := `<p><a href="https://cdn.example.com/demo.mp4">https://cdn.example.com/demo.mp4</a></p>`
 
 	got := Player(page)
-	want := `<figure class="video"><video controls playsinline preload="metadata" src="https://cdn.example.com/demo.mp4"></video></figure>`
+	want := markup("https://cdn.example.com/demo.mp4", "video/mp4")
 	if got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
@@ -32,9 +32,27 @@ func TestAVideoFileOfTheSiteBecomesAPlayer(t *testing.T) {
 		page := `<p><a href="` + href + `">` + href + `</a></p>`
 
 		got := Player(page)
-		want := `<figure class="video"><video controls playsinline preload="metadata" src="` + href + `"></video></figure>`
-		if got != want {
+		if want := markup(href, videoTypeOf(href)); got != want {
 			t.Errorf("%s became:\n%s\nwant:\n%s", href, got, want)
+		}
+	}
+}
+
+// The kind of file is stated, because a file behind a CDN is often served as
+// application/octet-stream, and a browser refuses to play what it cannot name.
+func TestThePlayerNamesTheKindOfFile(t *testing.T) {
+	for _, c := range []struct{ href, kind string }{
+		{"https://cdn.example.com/demo.mp4", "video/mp4"},
+		{"https://cdn.example.com/demo.webm", "video/webm"},
+		{"https://cdn.example.com/demo.ogg", "video/ogg"},
+		{"clip.mp4", "video/mp4"},
+		{"clip.WEBM?#t=1", "video/webm"},
+	} {
+		page := `<p><a href="` + c.href + `">` + c.href + `</a></p>`
+
+		got := Player(page)
+		if want := markup(c.href, c.kind); got != want {
+			t.Errorf("%s was played as:\n%s\nwant:\n%s", c.href, got, want)
 		}
 	}
 }
@@ -120,4 +138,23 @@ func TestAPlatformLinkBecomesTheirPlayer(t *testing.T) {
 			t.Errorf("%s did not become a player at %s:\n%s", page, want, got)
 		}
 	}
+}
+
+// markup is what these tests expect for a file of the given kind.
+func markup(src, kind string) string {
+	return `<figure class="video"><video controls playsinline preload="metadata"><source src="` +
+		src + `" type="` + kind + `"></video></figure>`
+}
+
+// videoTypeOf is the kind these tests expect a name to stand for, from its
+// ending before any query or fragment.
+func videoTypeOf(href string) string {
+	name := strings.ToLower(strings.SplitN(strings.SplitN(href, "?", 2)[0], "#", 2)[0])
+	switch {
+	case strings.HasSuffix(name, ".webm"):
+		return "video/webm"
+	case strings.HasSuffix(name, ".ogg"):
+		return "video/ogg"
+	}
+	return "video/mp4"
 }
