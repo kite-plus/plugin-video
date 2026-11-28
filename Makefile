@@ -1,5 +1,8 @@
 PLUGIN := plugin.wasm
 GO     ?= go
+# The Kite binary that packs the plugin, which the release workflow installs.
+# Locally it is the build from source: make zip KITE=../kite/bin/kite.
+KITE   ?= kite
 
 # What a package carries, which is the same list `kite plugin pack` puts in
 # the zip the app center collects. A tarball of it is for whoever would
@@ -10,6 +13,7 @@ IDENT   ?= $(shell sed -n 's/^id: *//p' plugin.yaml)
 VERSION ?= $(shell sed -n 's/^version: *//p' plugin.yaml)
 DIST    := dist
 TARBALL := $(DIST)/$(IDENT)-$(VERSION).tar.gz
+ZIP     := $(DIST)/$(IDENT)-$(VERSION).zip
 
 all: $(PLUGIN)
 
@@ -18,6 +22,15 @@ $(PLUGIN): go.mod main_wasm.go transform.go
 
 test:
 	$(GO) test ./...
+
+# The archive the app center collects, made by Kite itself so that a package
+# which would not install never reaches a release.
+zip: $(ZIP)
+
+$(ZIP): $(PACKED)
+	@mkdir -p $(DIST)
+	@$(KITE) plugin pack . -o $@
+	@sha256sum $@
 
 tar: $(TARBALL)
 
@@ -37,4 +50,4 @@ $(TARBALL): $(PACKED)
 clean:
 	rm -f $(PLUGIN)
 
-.PHONY: all test tar clean
+.PHONY: all test zip tar clean

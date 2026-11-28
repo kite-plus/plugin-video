@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # A zip whose plugin.yaml says another version would install as that
+      # version.
+      - name: Check the tag against plugin.yaml
+        run: |
+          version=$(sed -n 's/^version: //p' plugin.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but plugin.yaml says $version."
+            exit 1
+          fi
+
+      - name: Test the transform
+        run: make test
+
+      # The module is a build product and is not in the repository, so it is
+      # built here; make zip would build it too, but saying so is clearer.
+      - name: Build the module
+        run: make
+
+      # Straight from GitHub: the module proxy can take a while to see a new
+      # commit on Kite's main branch.
+      - name: Install Kite
+        env:
+          GOPRIVATE: github.com/kite-plus
+        run: |
+          go install github.com/kite-plus/kite/cmd/kite@main
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # Kite packs the zip, so a package that would not install fails here
+      # rather than in someone's site.
+      - name: Pack the plugin
+        run: make zip
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

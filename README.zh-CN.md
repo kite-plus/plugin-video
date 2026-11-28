@@ -53,10 +53,15 @@ https://youtu.be/dQw4w9WgXcQ
 ```bash
 make          # plugin.wasm，用 GOOS=wasip1 GOARCH=wasm 构建
 make test     # 在本机跑转换逻辑的测试
+make zip      # release 要附的那个包，由 kite 打包
 make tar      # 随包发布的那些文件，打成 dist/<id>-<版本>.tar.gz
 ```
 
-应用中心收录的 zip 由 `kite plugin pack` 生成；`make tar` 是同一批文件的 tarball，给更想要 tarball 的地方用。两者都可重现：同样的文件打出同样的字节，校验和才对得上。
+`make zip` 需要一个 `kite` 二进制；从 Kite 的源码目录里用：`make zip KITE=../kite/bin/kite`。
+
+推送一个与 `plugin.yaml` 版本一致的 tag `v<版本>`，就会由 `.github/workflows/release.yml` 把这个 zip 发成 release。
+
+应用中心收录的就是这个 zip；`make tar` 是同一批文件的 tarball，给更想要 tarball 的地方用。两者都可重现：同样的文件打出同样的字节，校验和才对得上。
 
 要求 Go 1.27.4 或更新，与 Kite 本身一致：模块用打过补丁的工具链构建，`//go:wasmexport` 需要 1.24 以上。
 

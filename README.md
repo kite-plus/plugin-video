@@ -67,8 +67,15 @@ pasted address has nowhere to carry. The two can live side by side.
 ```bash
 make          # plugin.wasm, built with GOOS=wasip1 GOARCH=wasm
 make test     # the transform, on the host
+make zip      # the archive a release carries, packed by kite
 make tar      # the files a package carries, as dist/<id>-<version>.tar.gz
 ```
+
+`make zip` needs a `kite` binary; from a checkout of Kite it is
+`make zip KITE=../kite/bin/kite`.
+
+Pushing a tag `v<version>` that matches `plugin.yaml` publishes that zip as a
+release, through `.github/workflows/release.yml`.
 
 The zip the app center collects is made by `kite plugin pack`; `make tar` is
 the same files as a tarball, for anything that would rather have one. Both

@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test the transform
+        run: make test
+
+      # The module is a build product and is not in the repository.
+      - name: Build the module
+        run: make
+
+      # Straight from GitHub: the module proxy can take a while to see a new
+      # commit on Kite's main branch.
+      - name: Install Kite
+        env:
+          GOPRIVATE: github.com/kite-plus
+        run: |
+          go install github.com/kite-plus/kite/cmd/kite@main
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # Checked the way a site checks a plugin it loads.
+      - name: Verify the plugin
+        run: kite plugin verify .
+
+      # A site that installs it is the only proof the whole thing works.
+      - name: Build a site with it
+        run: |
+          site="$RUNNER_TEMP/site"
+          kite init "$site" --yes --workflow=false
+          mkdir -p "$site/content/posts/clip"
+          printf 'not a real video' > "$site/content/posts/clip/clip.mp4"
+          {
+            echo '---'
+            echo 'id: 01J8KQ2P3R4S5T6V7W8X9YZ000'
+            echo 'title: Clip'
+            echo 'status: published'
+            echo 'published_at: 2026-01-01T00:00:00Z'
+            echo '---'
+            echo
+            echo '[clip.mp4](clip.mp4)'
+          } > "$site/content/posts/clip/index.md"
+
+          cd "$site"
+          kite plugin add "$GITHUB_WORKSPACE"
+          kite plugin enable video
+          kite build
+
+          # The link on a line of its own is a player.
+          grep -q '<source src="clip.mp4" type="video/mp4">' public/posts/clip/index.html
+          # and a listing is not.
+          if grep -q '<video' public/index.html; then
+            echo "The home page grew a player out of a post's body."
+            exit 1
+          fi
