@@ -1,5 +1,7 @@
 # Video
 
+English · <a href="README.zh-CN.md">简体中文</a>
+
 A Kite plugin: a video link pasted on a line of its own becomes a player.
 
 ```markdown
