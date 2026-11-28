@@ -7,7 +7,7 @@ description: A video link pasted on its own line becomes a player.
 author:
   name: Kite
   url: https://github.com/kite-plus
-license: MIT
+license: Apache-2.0
 homepage: https://github.com/kite-plus/plugin-video
 
 hooks: [transform_html]
